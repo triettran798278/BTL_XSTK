@@ -1,0 +1,121 @@
+\section{Tiền xử lý số liệu}
+\subsection{Đọc dữ liệu}
+Đọc dữ liệu vào R từ file CSV sử dụng hàm \texttt{read.csv()} và dùng hàm \texttt{head()} để xem trước dữ liệu.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+test_scores <- read.csv("test_scores.csv")
+head(test_scores,10)
+\end{minted}
+
+\textbf{Output:}
+\begin{verbatim}
+   school school_setting school_type classroom teaching_method n_student
+1   ANKYI          Urban  Non-public       6OL        Standard        20
+2   ANKYI          Urban  Non-public       6OL        Standard        20
+3   ANKYI          Urban  Non-public       6OL        Standard        20
+4   ANKYI          Urban  Non-public       6OL        Standard        20
+5   ANKYI          Urban  Non-public       6OL        Standard        20
+6   ANKYI          Urban  Non-public       6OL        Standard        20
+7   ANKYI          Urban  Non-public       6OL        Standard        20
+8   ANKYI          Urban  Non-public       6OL        Standard        20
+9   ANKYI          Urban  Non-public       6OL        Standard        20
+10  ANKYI          Urban  Non-public       6OL        Standard        20
+   student_id gender            lunch pretest posttest
+1       2FHT3 Female Does not qualify      62       72
+2       3JIVH Female Does not qualify      66       79
+3       3XOWE   Male Does not qualify      64       76
+4       556O0 Female Does not qualify      61       77
+5       74LOE   Male Does not qualify      64       76
+6       7YZO8 Female Does not qualify      66       74
+7       9KMZD   Male Does not qualify      63       75
+8       9USQK Female Does not qualify      63       72
+9       CS5QP   Male Does not qualify      64       77
+10      D6HT8 Female Does not qualify      61       72
+\end{verbatim}
+
+Bộ dữ liệu bao gồm các biến định danh như school, school\_setting, school\_type, classroom, teaching\_method, student\_id, gender, lunch và các biến định lượng pretest, posttest.
+
+\clearpage
+\subsection{Làm sạch dữ liệu}
+Vì mục tiêu bài toán là phân tích điểm số trước và sau khi học, ta sẽ loại bỏ biến định danh student\_id sử dụng thư viện dplyr.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+library(dplyr)
+test_scores <- test_scores[, !names(test_scores) %in% "student_id"]
+\end{minted}
+
+Tiếp theo,ta kiểm tra dữ liệu thiếu trong các biến sử dụng hàm freg.na() từ thư viện questionr.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+library(questionr)
+freg.na(test_scores)
+\end{minted}
+
+\textbf{Output:}
+\begin{verbatim}
+                missing %
+school                0 0
+school_setting        0 0
+school_type           0 0
+classroom             0 0
+teaching_method       0 0
+n_student             0 0
+gender                0 0
+lunch                 0 0
+pretest               0 0
+posttest              0 0
+\end{verbatim}
+Kết quả cho thấy không có giá trị khuyết trong bộ dữ liệu.
+
+\subsection{Kiểm tra ngoại lai}
+Để phát hiện ngoại lai trong các biến định lượng, ta sử dụng phương pháp IQR (Interquartile Range). Dưới đây là hàm \texttt{check\_outliers()} để kiểm tra ngoại lai trong các biến số.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+   check_outliers <- function(data) {
+  num <- data[, sapply(data, is.numeric), drop = FALSE]  # chỉ lấy cột số
+  out <- sapply(num, function(x) {
+    Q1 <- quantile(x, 0.25)  # phần tư thứ nhất
+    Q3 <- quantile(x, 0.75)  # phần tư thứ ba
+    IQR <- Q3 - Q1                         # khoảng IQR
+    sum(x < Q1 - 1.5*IQR | x > Q3 + 1.5*IQR)  # đếm ngoại lai
+  })
+  
+  total <- sapply(num, function(x) sum(!is.na(x)))         # tổng số giá trị
+  percent <- round(out / total * 100, 2)                   # tỷ lệ %
+  
+  data.frame(outliers = out, percent = percent)
+}
+\end{minted}
+
+Tiếp theo là gọi hàm để kiểm tra ngoại lai trong các biến số của bộ dữ liệu \texttt{test\_scores}.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+   check_outliers(test_scores)
+\end{minted}
+
+\textbf{Output:}
+\begin{verbatim}
+          outliers percent
+n_student        0       0
+pretest          0       0
+posttest         0       0
+\end{verbatim}
+
+Kết quả cho thấy không có ngoại lai trong các biến số của bộ dữ liệu.
+
+\subsection{Định dạng biến}
+Cuối cùng, ta chuyển các biến phân loại sang kiểu dữ liệu factor để thuận tiện cho việc phân tích sau này.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+test_scores$school <- as.factor(test_scores$school)
+test_scores$school_setting <- as.factor(test_scores$school_setting)
+test_scores$school_type <- as.factor(test_scores$school_type)
+test_scores$classroom <- as.factor(test_scores$classroom)
+test_scores$teaching_method <- as.factor(test_scores$teaching_method)
+test_scores$gender <- as.factor(test_scores$gender)
+test_scores$lunch <- as.factor(test_scores$lunch)
+\end{minted}
+
+Bây giờ, bộ dữ liệu \texttt{test\_scores} đã được tiền xử lý sẵn sàng cho các bước phân tích tiếp theo.
+
+

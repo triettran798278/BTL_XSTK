@@ -1,0 +1,136 @@
+\section{Thống kê mô tả}
+\subsection{Thống kê mô tả cho biến định lượng}
+Ta tạo hàm \texttt{des\_func()} để tính các chỉ số thống kê mô tả cho biến định lượng, bao gồm: giá trị nhỏ nhất, phần tư thứ nhất (Q1), trung vị (Median), trung bình (Mean), phần tư thứ ba (Q3), giá trị lớn nhất và độ lệch chuẩn (SD).
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+des_func<-function(x) {c(summary(x), 
+                         sd = sd(x))}
+\end{minted}
+
+Tiếp theo, ta thực hiện thống kê cho các biến liên tục trong bộ dữ liệu \texttt{test\_scores} là n\_student, pretest và posttest sử dụng hàm \texttt{apply()}.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+apply(test_scores[,c("n_student","pretest","posttest")],2,des_func)
+\end{minted}
+
+\textbf{Output:}
+\begin{verbatim}
+        n_student  pretest  posttest
+Min.    14.000000 22.00000  32.00000
+1st Qu. 20.000000 44.00000  56.00000
+Median  22.000000 56.00000  68.00000
+Mean    22.796531 54.95593  67.10220
+3rd Qu. 27.000000 65.00000  77.00000
+Max.    31.000000 93.00000 100.00000
+sd       4.228893 13.56310  13.98679
+\end{verbatim}
+
+Kết quả cho thấy điểm trung bình của bài kiểm tra tiền (pretest) là 54.96 với độ lệch chuẩn là 13.56, 
+trong khi điểm trung bình của bài kiểm tra hậu (posttest) là 67.10 với độ lệch chuẩn là 13.99. 
+Điều này cho thấy có sự cải thiện đáng kể về điểm số sau khi áp dụng phương pháp giảng dạy mới.
+
+\subsection{Thống kê tần số biến phân loại}
+
+Cuối cùng, ta thực hiện thống kê tần số cho các biến phân loại trong bộ dữ liệu \texttt{test\_scores} bao gồm: school, school\_setting, school\_type, classroom, teaching
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+summary(test_scores[,c("school","school_setting","school_type",
+                       "classroom","teaching_method","gender","lunch")])
+\end{minted}
+
+\clearpage
+\textbf{Output:}
+\begin{verbatim}
+    school         school_setting    school_type        classroom      
+ Length:2133       Length:2133       Length:2133       Length:2133           
+ Class :character  Class :character  Class :character  Class :character  
+ Mode  :character  Mode  :character  Mode  :character  Mode  :character
+
+teaching_method      gender         lunch       
+Length:2133       Length:2133       Length:2133
+Class :character  Class :character  Class :character
+Mode  :character  Mode  :character  Mode  :character
+\end{verbatim}
+
+Kết quả thống kê tần số cho các biến phân loại cho thấy bộ dữ liệu bao gồm 2133 bản ghi với các biến phân loại như trường học, môi trường học tập, loại hình trường học, lớp học, phương pháp giảng dạy, giới tính và chế độ ăn trưa.
+
+\clearpage
+\subsection{Trực quan hoá dữ liệu}
+Ta sử dụng biểu đồ histogram để trực quan hoá phân phối điểm số của bài kiểm tra tiền (pretest).
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+hist(test_scores$posttest,main="Histogram of Posttest", col="lightblue",labels=TRUE)
+\end{minted}
+
+\begin{figure}[H]
+\centering
+    \includegraphics[width=1\textwidth]{graphics/hist_posttest.png}
+    \caption{Biểu đồ phân phối điểm posttest}
+\end{figure}
+
+Biểu đồ histogram cho thấy phân phối điểm posttest có xu hướng lệch phải, với phần lớn học sinh đạt điểm từ 50 đến 80. Điều này cho thấy sau khi áp dụng phương pháp giảng dạy mới, nhiều học sinh đã cải thiện điểm số của mình.
+
+Tiếp theo, ta sử dụng biểu đồ hộp (boxplot) để so sánh phân phối điểm posttest theo các nhóm trong các biến phân loại.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+boxplot(posttest~school,data=test_scores,main="Posttest for school Boxplot",col=2:4)
+boxplot(posttest~school_setting,data=test_scores,main="Posttest for school_setting Boxplot",col=2:5)
+boxplot(posttest~school_type,data=test_scores,main="Posttest for school_type Boxplot",col=2:4)
+boxplot(posttest~school_setting,data=test_scores,main="Posttest for school_setting Boxplot",col=2:5)
+boxplot(posttest~classroom,data=test_scores,main="Posttest for classroom Boxplot",col=2:4)
+boxplot(posttest~teaching_method,data=test_scores,main="Posttest for teaching_method Boxplot",col=2:3)
+boxplot(posttest~gender,data=test_scores,main="Posttest for gender Boxplot",col=2:3)
+boxplot(posttest~lunch,data=test_scores,main="Posttest for lunch Boxplot",col=2:3)
+\end{minted}
+\begin{figure}[H]
+\centering
+    \includegraphics[width=1\textwidth]{graphics/boxplot_posttest.png}
+    \caption{Biểu đồ hộp so sánh điểm posttest theo các biến phân loại}
+\end{figure}
+
+Biểu đồ hộp cho thấy sự khác biệt về phân phối điểm posttest giữa các nhóm trong các biến phân loại. Ví dụ, có sự khác biệt rõ rệt về điểm posttest giữa các trường học và phương pháp giảng dạy, cho thấy những yếu tố này có thể ảnh hưởng đến hiệu quả học tập của học sinh.
+Kết quả trực quan hoá dữ liệu cung cấp cái nhìn sâu sắc về phân phối điểm số và ảnh hưởng của các yếu tố phân loại đến hiệu quả học tập, hỗ trợ cho các phân tích tiếp theo trong báo cáo.
+
+Ta sử dụng biểu đồ phân tán (scatter plot) để khám phá mối quan hệ giữa các biến định lượng trong bộ dữ liệu, cụ thể là giữa số lượng học sinh (n\_student) và điểm posttest, cũng như giữa điểm pretest và điểm posttest.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+plot(posttest~n_student,
+     data=test_scores,
+     col="darkred",
+     main="Posttest and n_student")
+
+plot(posttest~pretest,
+     data=test_scores,
+     col="darkblue",
+     main="Posttest and pretest")
+\end{minted}
+\begin{figure}[H]
+\centering
+    \includegraphics[width=1\textwidth]{graphics/scatter_plots.png}
+    \caption{Biểu đồ phân tán giữa posttest và n\_student (trái) và giữa posttest và pretest (phải)}
+\end{figure}
+
+Biểu đồ phân tán cho thấy không có mối quan hệ rõ ràng giữa số lượng học sinh trong lớp (n\_student) và điểm posttest, khi các điểm dữ liệu phân bố khá ngẫu nhiên. Tuy nhiên, biểu đồ phân tán giữa điểm pretest và điểm posttest cho thấy một xu hướng tích cực, khi học sinh có điểm pretest cao thường có điểm posttest cao hơn. Điều này gợi ý rằng hiệu suất ban đầu của học sinh có thể ảnh hưởng đến kết quả học tập sau này.
+Kết quả trực quan hoá dữ liệu cung cấp cái nhìn sâu sắc về mối quan hệ giữa các biến định lượng, hỗ trợ cho các phân tích tiếp theo trong báo cáo.
+
+\subsection{Phân tích tương quan}
+Để đánh giá mức độ liên quan giữa các biến định lượng trong bộ dữ liệu, ta sử dụng ma trận tương quan (correlation matrix). Dưới đây là cách tính toán ma trận tương quan giữa các biến n\_student, pretest và posttest.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+cordata<-cor(test_scores[,c("n_student","pretest","posttest")])
+\end{minted}
+Tiếp theo, ta sử dụng thư viện corrplot để trực quan hoá ma trận tương quan.
+\definecolor{codebg}{rgb}{0.95,0.95,0.92}
+\begin{minted}[bgcolor=codebg,fontsize=\small]{r}
+library(corrplot)
+corrplot(cordata,method="number")
+\end{minted}
+\begin{figure}[H]
+\centering
+    \includegraphics[width=0.8\textwidth]{graphics/corrplot.png}
+    \caption{Ma trận tương quan giữa các biến định lượng}
+\end{figure}
+
+Ma trận tương quan cho thấy điểm \textit{pretest} và \textit{posttest} có mối tương quan dương rất mạnh (~$\approx$~0.95), tức học sinh đạt điểm pretest cao thường cũng đạt điểm posttest cao. Ngược lại, số lượng học sinh trong lớp (\textit{n\_student}) có tương quan âm ở mức vừa phải với cả pretest và posttest (~$\approx$~-0.50), cho thấy lớp đông hơn có xu hướng điểm thấp hơn, mặc dù mối quan hệ này không mạnh.
+
+Kết quả phân tích tương quan cung cấp cái nhìn sâu sắc về mối quan hệ giữa các biến định lượng, hỗ trợ cho các phân tích tiếp theo trong báo cáo.
